@@ -55,11 +55,8 @@ val runTestsSequentially = extra["runTestsSequentially"] as Boolean
 val gitVersion = extra["gitVersion"] as groovy.lang.Closure<String>
 @Suppress("UNCHECKED_CAST")
 val versionDetails = extra["versionDetails"] as groovy.lang.Closure<VersionDetails>
-// Whether git is actually usable: binary installed AND .git present with origin/master.
-// Spotless's ratchetFrom below needs this. Probe git directly rather than inferring it
-// from the version path, so a missing git binary or absent .git both disable Spotless.
-// The version itself may still be overridden by -PprojVersion (e.g. the Docker build,
-// where .git is excluded from the build context).
+// The version may be overridden by -PprojVersion when Git metadata is unavailable,
+// for example in the Docker build context.
 val gitWorks = runCatching { gitVersion() }.isSuccess
 
 version = when {
@@ -823,42 +820,31 @@ tasks.register<JavaExec>("testRun") {
 // Code Quality and Formatting
 // =================================================================
 
-if (gitWorks) {
-	configure<SpotlessExtension> {
-		// Optional: limit format enforcement to just the files changed by this feature branch
-		ratchetFrom("origin/master")
-
-		format("misc") {
-			// Define the files to apply `misc` to
-			target("*.gradle.kts", "*.md", ".gitignore")
-
-			// Define the steps to apply to those files
-			trimTrailingWhitespace()
-			leadingSpacesToTabs()
-			endWithNewline()
-		}
-		format("styling") {
-			target(
-				"docs/source/**/*.html",
-				"docs/source/**/*.css",
-				"docs/source/**/*.md",
-				"docs/**/docs.js",
-				"src/main/**/*.html",
-				"src/main/**/*.js",
-				"src/main/**/*.css"
-			)
-			prettier()
-		}
-		java {
-			// Exclude the generated java from the protobuf
-			targetExclude(fileTree(srcDir) { include("**/EPICSEvent.java") })
-			removeUnusedImports()
-			// apply a specific flavor of google-java-format
-			palantirJavaFormat()
-			importOrder("", "java|javax|jakarta", "#")
-			// fix formatting of type annotations
-			formatAnnotations()
-		}
+configure<SpotlessExtension> {
+	format("misc") {
+		target("*.gradle.kts", "*.md", ".gitignore")
+		trimTrailingWhitespace()
+		leadingSpacesToTabs()
+		endWithNewline()
+	}
+	format("styling") {
+		target(
+			"docs/source/**/*.html",
+			"docs/source/**/*.css",
+			"docs/source/**/*.md",
+			"docs/**/docs.js",
+			"src/main/**/*.html",
+			"src/main/**/*.js",
+			"src/main/**/*.css"
+		)
+		prettier()
+	}
+	java {
+		targetExclude(fileTree(srcDir) { include("**/EPICSEvent.java") })
+		removeUnusedImports()
+		palantirJavaFormat()
+		importOrder("", "java|javax|jakarta", "#")
+		formatAnnotations()
 	}
 }
 // Set the default task to run when you execute 'gradle' with no arguments
