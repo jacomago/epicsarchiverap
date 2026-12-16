@@ -46,16 +46,29 @@ val explodeWars = tasks.register("explodeWars") {
 configure(warProjects) {
 	pluginManager.withPlugin("war") {
 		dependencies.add("implementation", dependencies.project(mapOf("path" to ":shared")))
-		val war = tasks.named<War>("war") {
-			archiveFileName.set("${project.name}.war")
+		val app = project.name
+		val uiIsSiteStaged = app == "mgmt"
+		val stagedWebapp = layout.buildDirectory.dir("webapp")
+		val stageWebapp = tasks.register<Sync>("stageWebapp") {
 			dependsOn(":shared:stage")
+			into(stagedWebapp)
+			from(layout.projectDirectory.dir("src/main/webapp")) {
+				if (uiIsSiteStaged) exclude("ui/**")
+			}
 			from(sharedStage.map { it.dir("org/epics/archiverappliance/staticcontent") }) { into("ui/comm") }
+			if (uiIsSiteStaged) {
+				from(sharedStage.map { it.dir("org/epics/archiverappliance/$app/staticcontent") }) { into("ui") }
+			}
+		}
+		val war = tasks.named<War>("war") {
+			archiveFileName.set("$app.war")
+			dependsOn(stageWebapp)
+			webAppDirectory.set(stagedWebapp)
 			if (archapplsite == "tests") {
 				from(shared.layout.projectDirectory.file("src/test/resources/log4j2.xml")) { into("WEB-INF/classes") }
 			}
 			from(siteDir.resolve("classpathfiles")) { into("WEB-INF/classes") }
 		}
-		val app = project.name
 		rootProject.tasks.register("${app}War") {
 			group = "build"
 			description = "Builds $app.war."
@@ -170,7 +183,10 @@ configure<SpotlessExtension> {
 			"docs/source/**/docs.js",
 			"shared/src/main/**/*.html",
 			"shared/src/main/**/*.js",
-			"shared/src/main/**/*.css"
+			"shared/src/main/**/*.css",
+			"*/src/main/webapp/**/*.html",
+			"*/src/main/webapp/**/*.js",
+			"*/src/main/webapp/**/*.css"
 		)
 		prettier()
 	}

@@ -20,6 +20,7 @@ version = rootProject.version
 val repoDir = rootProject.layout.projectDirectory
 val stageDir = layout.buildDirectory.dir("stage")
 val distDir = layout.projectDirectory.dir("src/main/dist")
+val mgmtUi = repoDir.dir("mgmt/src/main/webapp/ui")
 val libDir = repoDir.dir("lib")
 val apiDocsDir = repoDir.dir("docs/api")
 val archapplsite = providers.environmentVariable("ARCHAPPL_SITEID").orElse("tests").get()
@@ -211,7 +212,6 @@ tasks.register<JavaExec>("syncStaticContentHeaderFooters") {
 	group = "Staging"
 	description = "Updates the headers and footers in the management UI sources."
 	mainClass.set("org.epics.archiverappliance.mgmt.bpl.SyncStaticContentHeadersFooters")
-	val mgmtUi = distDir.dir("org/epics/archiverappliance/mgmt/staticcontent")
 	args(mgmtUi.file("index.html").asFile, mgmtUi.asFile)
 	classpath = siteClasspath
 }
@@ -243,7 +243,13 @@ tasks.register<Sync>("stage") {
 	group = "Staging"
 	description = "Stages web assets and applies the selected site customization."
 	into(stageDir)
-	from(distDir) { include("org/epics/archiverappliance/**/staticcontent/**") }
+	// Keep the legacy stage paths expected by built-in and external site Ant scripts.
+	from(mgmtUi.dir("comm")) { into("org/epics/archiverappliance/staticcontent") }
+	from(mgmtUi) {
+		exclude("comm/**")
+		into("org/epics/archiverappliance/mgmt/staticcontent")
+	}
+	from(distDir) { include("org/epics/archiverappliance/retrieval/staticcontent/**") }
 	from(stageSvgViewer) { into("org/epics/archiverappliance/retrieval/staticcontent") }
 	inputs.property("applianceVersion", project.version.toString())
 	inputs.property("site", archapplsite)
