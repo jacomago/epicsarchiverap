@@ -6,8 +6,10 @@
 stage/
 wars
 
-# Test sources (not needed for WAR build)
-src/test
+# Test sources (the test site still needs its Log4j configuration)
+shared/src/test/java
+shared/src/test/resources/*
+!shared/src/test/resources/log4j2.xml
 
 # Gradle cache (not the wrapper)
 .gradle
