@@ -19,8 +19,8 @@ java {
 version = rootProject.version
 val repoDir = rootProject.layout.projectDirectory
 val stageDir = layout.buildDirectory.dir("stage")
-val distDir = layout.projectDirectory.dir("src/main/dist")
 val mgmtUi = repoDir.dir("mgmt/src/main/webapp/ui")
+val retrievalUi = repoDir.dir("retrieval/src/main/webapp/ui")
 val libDir = repoDir.dir("lib")
 val apiDocsDir = repoDir.dir("docs/api")
 val archapplsite = providers.environmentVariable("ARCHAPPL_SITEID").orElse("tests").get()
@@ -249,8 +249,9 @@ tasks.register<Sync>("stage") {
 		exclude("comm/**")
 		into("org/epics/archiverappliance/mgmt/staticcontent")
 	}
-	from(distDir) { include("org/epics/archiverappliance/retrieval/staticcontent/**") }
-	from(stageSvgViewer) { into("org/epics/archiverappliance/retrieval/staticcontent") }
+	into("org/epics/archiverappliance/retrieval/staticcontent") {
+		from(retrievalUi, stageSvgViewer)
+	}
 	inputs.property("applianceVersion", project.version.toString())
 	inputs.property("site", archapplsite)
 	if (siteBuild.isFile) {

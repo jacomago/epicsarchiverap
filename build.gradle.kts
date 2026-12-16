@@ -47,7 +47,7 @@ configure(warProjects) {
 	pluginManager.withPlugin("war") {
 		dependencies.add("implementation", dependencies.project(mapOf("path" to ":shared")))
 		val app = project.name
-		val uiIsSiteStaged = app == "mgmt"
+		val uiIsSiteStaged = app == "mgmt" || app == "retrieval"
 		val stagedWebapp = layout.buildDirectory.dir("webapp")
 		val stageWebapp = tasks.register<Sync>("stageWebapp") {
 			dependsOn(":shared:stage")
