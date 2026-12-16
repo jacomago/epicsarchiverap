@@ -1,6 +1,5 @@
 import com.diffplug.gradle.spotless.SpotlessExtension
 import org.apache.tools.ant.taskdefs.condition.Os
-import java.io.FileOutputStream
 
 plugins {
 	`java-library`
@@ -66,8 +65,6 @@ dependencies {
 
 	// Apache Commons
 	implementation(libs.commons.codec)
-	implementation(libs.commons.fileupload2.jakarta)
-	implementation(libs.commons.fileupload2.core)
 	implementation(libs.commons.io)
 	implementation(libs.commons.lang3)
 	implementation(libs.commons.math3)
@@ -139,31 +136,25 @@ tasks.register<Delete>("cleanApiDocs") {
 
 tasks.named("clean") { dependsOn("cleanApiDocs") }
 
-val generateBPLActionsMappings = tasks.register<JavaExec>("generateBPLActionsMappings") {
-	group = "Documentation"
-	description = "Generates the rest api documentation."
-	outputs.file("$apiDocsDir/mgmtpathmappings.txt")
-	doFirst {
-		apiDocsDir.asFile.mkdirs()
-		standardOutput = FileOutputStream("$apiDocsDir/mgmtpathmappings.txt")
-	}
-	mainClass.set("org.epics.archiverappliance.mgmt.BPLServlet")
-	classpath = sourceSets.main.get().runtimeClasspath + sourceSets.main.get().compileClasspath
-}
+val generateBPLActionsMappings = ":mgmt:generateBPLActionsMappings"
 
 val generateJavaDocTagletScriptables = tasks.register<JavaExec>("generateJavaDocTagletScriptables") {
 	group = "Documentation"
 	description = "Generates the rest api documentation."
 	dependsOn(generateBPLActionsMappings)
 	mainClass.set("org.epics.archiverappliance.common.taglets.ProcessMgmtScriptables")
-	inputs.file("$apiDocsDir/mgmt_scriptables.txt")
+	inputs.files(apiDocsDir.file("mgmt_scriptables.txt"), apiDocsDir.file("mgmtpathmappings.txt"))
 	outputs.file("$apiDocsDir/mgmt_scriptables.html")
 	classpath = sourceSets.main.get().runtimeClasspath
 	workingDir = repoDir.asFile
 }
 
 // The shipped BPL taglets read and write docs/api relative to Javadoc's working
-// directory. Run this task in the root project, using shared's sources and classpath.
+// directory. Run this task in the root project, including the WARs' BPL sources.
+val bplProjects = listOf(":mgmt", ":engine", ":etl", ":retrieval").map { rootProject.project(it) }
+val bplCompileClasspath = files(providers.provider {
+	bplProjects.map { it.configurations.getByName("compileClasspath") }
+})
 val applianceJavadocTool = javaToolchains.javadocToolFor(java.toolchain)
 val applianceJavadoc = rootProject.tasks.register<Javadoc>("javadoc") {
 	group = "documentation"
@@ -172,7 +163,7 @@ val applianceJavadoc = rootProject.tasks.register<Javadoc>("javadoc") {
 	finalizedBy(generateJavaDocTagletScriptables)
 	javadocTool.set(applianceJavadocTool)
 	setDestinationDir(rootProject.layout.buildDirectory.dir("docs/javadoc").get().asFile)
-	classpath = sourceSets.main.get().let { it.output + it.compileClasspath }
+	classpath = sourceSets.main.get().let { it.output + it.compileClasspath } + bplCompileClasspath
 	title = "EPICS Archiver Appliance"
 	doFirst {
 		copy {
@@ -185,6 +176,9 @@ val applianceJavadoc = rootProject.tasks.register<Javadoc>("javadoc") {
 	}
 	outputs.file("$apiDocsDir/mgmt_scriptables.txt")
 	source = sourceSets.main.get().allJava
+	bplProjects.forEach { app ->
+		source(app.fileTree("src/main/java") { include("**/*.java") })
+	}
 
 	options {
 		require(this is StandardJavadocDocletOptions) // workaround https://github.com/gradle/gradle/issues/7038
@@ -421,6 +415,7 @@ tasks.named<ProcessResources>("processTestResources") {
 tasks.register<Test>("unitTests") {
 	group = "Test"
 	description = "Run all unit tests."
+	dependsOn(":mgmt:test")
 	useJUnitPlatform {
 		excludeTags("flaky", "integration", "localEpics", "docker")
 	}
@@ -507,7 +502,7 @@ tasks.register<Test>("automationTests") {
 	description = "Run all the tests in an automated environment"
 	forkEvery = 1
 	maxParallelForks = 1
-	dependsOn("integrationTestSetup")
+	dependsOn("integrationTestSetup", ":mgmt:test")
 	useJUnitPlatform {
 		// Run all tests except the Docker smoke test, which requires a Docker daemon.
 		excludeTags("docker")

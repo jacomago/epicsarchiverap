@@ -46,6 +46,15 @@ val explodeWars = tasks.register("explodeWars") {
 configure(warProjects) {
 	pluginManager.withPlugin("war") {
 		dependencies.add("implementation", dependencies.project(mapOf("path" to ":shared")))
+		dependencies.add("implementation", libs.log4j.api)
+		dependencies.add("implementation", libs.json.simple)
+		dependencies.add("compileOnly", libs.tomcat.servlet.api)
+		tasks.named<Test>("test") { useJUnitPlatform() }
+		// The aggregate Javadoc handles the custom BPL tags for every WAR.
+		tasks.named<Javadoc>("javadoc") {
+			dependsOn(":javadoc")
+			enabled = false
+		}
 		val app = project.name
 		val uiIsSiteStaged = app == "mgmt" || app == "retrieval"
 		val stagedWebapp = layout.buildDirectory.dir("webapp")
@@ -87,7 +96,7 @@ tasks.assemble {
 }
 
 tasks.check {
-	dependsOn(":shared:check")
+	dependsOn(":shared:check", warProjects.map { "${it.path}:check" })
 }
 
 val generateReleaseNotes = tasks.register<Exec>("generateReleaseNotes") {
@@ -169,6 +178,15 @@ tasks.register<Tar>("buildRelease") {
 }
 
 configure<SpotlessExtension> {
+	java {
+		target(*warProjects.flatMap { app ->
+			listOf("${app.name}/src/main/java/**/*.java", "${app.name}/src/test/java/**/*.java")
+		}.toTypedArray())
+		removeUnusedImports()
+		palantirJavaFormat()
+		importOrder("", "java|javax|jakarta", "#")
+		formatAnnotations()
+	}
 	format("misc") {
 		target("*.gradle.kts", "*/*.gradle.kts", "*.md", ".gitignore")
 		trimTrailingWhitespace()
@@ -184,6 +202,7 @@ configure<SpotlessExtension> {
 			"shared/src/main/**/*.html",
 			"shared/src/main/**/*.js",
 			"shared/src/main/**/*.css",
+			"*/src/main/java/**/*.html",
 			"*/src/main/webapp/**/*.html",
 			"*/src/main/webapp/**/*.js",
 			"*/src/main/webapp/**/*.css"

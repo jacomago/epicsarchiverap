@@ -23,10 +23,11 @@ Use the Gradle wrapper to build the release archive in `build/distributions`:
 ./gradlew
 ```
 
-The `shared` subproject contains application Java (`shared/src/main/java`),
-resources and protobuf sources, and all tests (`shared/src/test`). The `mgmt`,
-`engine`, `etl`, and `retrieval` subprojects package the shared code with their
-webapp descriptors and leave each WAR in `<subproject>/build/libs`. UI sources
+The `shared` subproject contains common Java (`shared/src/main/java`), resources,
+protobuf sources, and the shared test suite (`shared/src/test`). The `mgmt`,
+`engine`, `etl`, and `retrieval` subprojects package `shared.jar` with their
+webapp descriptors, leaving each WAR in `<subproject>/build/libs`. The `mgmt`
+subproject also owns the management BPL servlet and service-specific handlers. UI sources
 live under `mgmt/src/main/webapp/ui` and `retrieval/src/main/webapp/ui`.
 The management module's `ui/comm` directory supplies common assets to all four
 WARs. Installer assets are kept separately in `shared/src/main/dist`.
@@ -80,11 +81,12 @@ gradle unitTests   # all unit tests, including slow (flaky are run separately)
 gradle flakyTests  # the flaky-tagged tests, which can fail on timing/machine specifics
 ```
 
-To run a single test, use the `--tests` argument (this also works with the
-other test tasks below):
+To run a single test, select its subproject and use `--tests` (this also
+works with the other test tasks below):
 
 ```bash
-gradle test --tests "org.epics.archiverappliance.TestName"
+./gradlew :shared:test --tests "org.epics.archiverappliance.TestName"
+./gradlew :mgmt:test --tests "org.epics.archiverappliance.mgmt.bpl.ChangeStoreTest"
 ```
 
 ### Integration tests
