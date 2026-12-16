@@ -25,7 +25,7 @@ WORKDIR /src
 COPY . .
 # Docs are not baked into the WARs here; they are injected into the mgmt/singletomcat
 # images at assembly time (see below), so this stage does not depend on docs-build.
-RUN gradle mgmtWar etlWar engineWar retrievalWar --no-daemon -PprojVersion=${VERSION} -x sphinx -x javadoc
+RUN gradle :mgmt:war :etl:war :engine:war :retrieval:war --no-daemon -PprojVersion=${VERSION} -x sphinx -x javadoc
 
 FROM eclipse-temurin:25-jdk AS expand-wars
 
