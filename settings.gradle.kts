@@ -1,3 +1,3 @@
 rootProject.name = "epicsarchiverap"
 
-include("shared")
+include("shared", "mgmt", "engine", "etl", "retrieval")

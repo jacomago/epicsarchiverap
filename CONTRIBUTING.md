@@ -24,10 +24,11 @@ Use the Gradle wrapper to build the release archive in `build/distributions`:
 ```
 
 The `shared` subproject contains application Java (`shared/src/main/java`),
-resources and protobuf sources, and all tests (`shared/src/test`). The root
-build packages the four WARs in `build/libs`. Their descriptors, UI, and
-installer assets live in `shared/src/main/dist`. Build a single WAR with,
-for example, `./gradlew engineWar`.
+resources and protobuf sources, and all tests (`shared/src/test`). The `mgmt`,
+`engine`, `etl`, and `retrieval` subprojects package the shared code with their
+webapp descriptors and leave each WAR in `<subproject>/build/libs`. UI and
+installer assets for the WARs live in `shared/src/main/dist`. Build a single
+WAR with, for example, `./gradlew :engine:war`.
 
 To customize a build, set `ARCHAPPL_SITEID` to a folder name in
 `src/sitespecific` (see `src/sitespecific/slacdev` for an example), or to a path

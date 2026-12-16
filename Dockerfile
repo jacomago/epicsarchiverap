@@ -30,10 +30,10 @@ RUN gradle mgmtWar etlWar engineWar retrievalWar --no-daemon -PprojVersion=${VER
 FROM eclipse-temurin:25-jdk AS expand-wars
 
 WORKDIR /wars
-COPY --from=build /src/build/libs/mgmt.war /wars/mgmt/
-COPY --from=build /src/build/libs/etl.war /wars/etl/
-COPY --from=build /src/build/libs/engine.war /wars/engine/
-COPY --from=build /src/build/libs/retrieval.war /wars/retrieval/
+COPY --from=build /src/mgmt/build/libs/mgmt.war /wars/mgmt/
+COPY --from=build /src/etl/build/libs/etl.war /wars/etl/
+COPY --from=build /src/engine/build/libs/engine.war /wars/engine/
+COPY --from=build /src/retrieval/build/libs/retrieval.war /wars/retrieval/
 
 # Keep the application's classes isolated in each webapp, just as when they
 # lived in WEB-INF/classes. Deduplicate only the third-party JARs.

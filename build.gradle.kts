@@ -23,7 +23,7 @@ version = when {
 	}
 }
 
-val apps = listOf("mgmt", "engine", "etl", "retrieval")
+val warProjects = listOf("mgmt", "engine", "etl", "retrieval").map { project(":$it") }
 val shared = project(":shared")
 val sharedStage = shared.layout.buildDirectory.dir("stage")
 val archapplsite = providers.environmentVariable("ARCHAPPL_SITEID").orElse("tests").get()
@@ -43,115 +43,34 @@ val explodeWars = tasks.register("explodeWars") {
 	description = "Expands the four WARs for embedded Tomcat tests."
 }
 
-// Keep the four existing root WAR tasks while the sources move into shared.
-val sharedRuntime = providers.provider { shared.configurations.getByName("runtimeClasspath") }
-val sharedJar = shared.layout.buildDirectory.file("libs/shared.jar")
-
-val repoDir = layout.projectDirectory
-val distDir = shared.layout.projectDirectory.dir("src/main/dist/org/epics/archiverappliance")
-val libDir = repoDir.dir("lib")
-apps.forEach { app ->
-	val war = tasks.register<War>("${app}War") {
-		group = "build"
-		archiveFileName.set("$app.war")
-		destinationDirectory.set(layout.buildDirectory.dir("libs"))
-		dependsOn(":shared:stage", ":shared:jar")
-		classpath(sharedJar, sharedRuntime)
-		webXml = distDir.file("$app/WEB-INF/web.xml").asFile
-		from(sharedStage.map { it.dir("org/epics/archiverappliance/staticcontent") }) { into("ui/comm") }
-		if (archapplsite == "tests") {
-			from(shared.layout.projectDirectory.file("src/test/resources/log4j2.xml")) { into("WEB-INF/classes") }
+configure(warProjects) {
+	pluginManager.withPlugin("war") {
+		dependencies.add("implementation", dependencies.project(mapOf("path" to ":shared")))
+		val war = tasks.named<War>("war") {
+			archiveFileName.set("${project.name}.war")
+			dependsOn(":shared:stage")
+			from(sharedStage.map { it.dir("org/epics/archiverappliance/staticcontent") }) { into("ui/comm") }
+			if (archapplsite == "tests") {
+				from(shared.layout.projectDirectory.file("src/test/resources/log4j2.xml")) { into("WEB-INF/classes") }
+			}
+			from(siteDir.resolve("classpathfiles")) { into("WEB-INF/classes") }
 		}
-		from(siteDir.resolve("classpathfiles")) { into("WEB-INF/classes") }
-		if (app == "mgmt") {
-			dependsOn(":shared:sphinx")
-			from(sharedStage.map { it.dir("org/epics/archiverappliance/mgmt/staticcontent") }) { into("ui") }
-			from(distDir.dir("config/persistence")) {
-				include("*.sql")
-				into("install")
-			}
-			from(repoDir.dir("docs/build")) {
-				exclude("**/.doctrees")
-				into("ui/help")
-			}
-			from(repoDir.file("docs/source/samples/deployMultipleTomcats.py")) { into("install") }
-			from(distDir.dir("common/scripts")) {
-				filePermissions { unix("755") }
-				into("install/pbutils")
-			}
+		val app = project.name
+		rootProject.tasks.register("${app}War") {
+			group = "build"
+			description = "Builds $app.war."
+			dependsOn(war)
 		}
-		if (app == "engine") {
-			from(libDir.asFile.resolve("native/linux-x86")) {
-				filePermissions {
-					user {
-						read = true
-						write = true
-						execute = true
-					}
-					group {
-						read = true
-						execute = true
-					}
-					other {
-						read = true
-						execute = true
-					}
-				}
-				include("caRepeater")
-				into("WEB-INF/lib/native/linux-x86")
-			}
-			from(libDir.asFile.resolve("native/linux-x86_64")) {
-				filePermissions {
-					user {
-						read = true
-						write = true
-						execute = true
-					}
-					group {
-						read = true
-						execute = true
-					}
-					other {
-						read = true
-						execute = true
-					}
-				}
-				include("caRepeater")
-				into("WEB-INF/lib/native/linux-x86_64")
-			}
-			from(libDir.asFile.resolve("native")) {
-				filePermissions {
-					user {
-						read = true
-						write = true
-						execute = true
-					}
-					group {
-						read = true
-						execute = true
-					}
-					other {
-						read = true
-						execute = true
-					}
-				}
-				include("**/*.so")
-				into("WEB-INF/lib/native/linux-x86")
-			}
+		val explode = tasks.register<Sync>("explodeWar") {
+			into(rootProject.layout.buildDirectory.dir("exploded/$app"))
+			from(war.flatMap { it.archiveFile }.map { zipTree(it) })
 		}
-		if (app == "retrieval") {
-			from(sharedStage.map { it.dir("org/epics/archiverappliance/retrieval/staticcontent") }) { into("ui") }
-		}
+		explodeWars.configure { dependsOn(explode) }
 	}
-	val explode = tasks.register<Sync>("explode${app.replaceFirstChar { it.uppercase() }}War") {
-		into(layout.buildDirectory.dir("exploded/$app"))
-		from(war.flatMap { it.archiveFile }.map { zipTree(it) })
-	}
-	explodeWars.configure { dependsOn(explode) }
 }
 
 tasks.assemble {
-	dependsOn(":shared:assemble", apps.map { "${it}War" })
+	dependsOn(":shared:assemble", warProjects.map { "${it.path}:assemble" })
 }
 
 tasks.check {
@@ -176,13 +95,13 @@ val generateReleaseNotes = tasks.register<Exec>("generateReleaseNotes") {
 tasks.register<Tar>("buildRelease") {
 	group = "Wars"
 	description = "Builds a full release and zips up in a tar file."
-	dependsOn(apps.map { "${it}War" })
+	dependsOn(warProjects.map { "${it.path}:war" })
 	dependsOn("generateReleaseNotes")
 
 	archiveFileName.set("archappl_v${version}.tar.gz")
 	compression = Compression.GZIP
-	apps.forEach { app ->
-		from(layout.buildDirectory.file("libs/$app.war"))
+	warProjects.forEach { app ->
+		from(app.layout.buildDirectory.file("libs/${app.name}.war"))
 	}
 	from(generateReleaseNotes)
 	from(project.projectDir) {
