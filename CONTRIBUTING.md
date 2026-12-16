@@ -17,19 +17,25 @@ page for more detail on what is needed to build and test.
 
 ## Building
 
-We use [Gradle](http://gradle.org/) for building. The default target builds
-the install package and the various wars and places them into the
-`build/distributions` folder:
+Use the Gradle wrapper to build the release archive in `build/distributions`:
 
 ```bash
-gradle
+./gradlew
 ```
 
-You don't need to install Gradle — use the wrapper `./gradlew` instead. The
-build can then be found in `build/distributions`, or the war files in
-`build/libs`. To build a site-specific customised version, set the environment
-variable `ARCHAPPL_SITEID` to a folder name in `src/sitespecific` (there is an
-example custom build in `src/sitespecific/slacdev`).
+The `shared` subproject contains common Java (`shared/src/main/java`), resources,
+protobuf sources, and the shared test suite (`shared/src/test`). The `mgmt`,
+`engine`, `etl`, and `retrieval` subprojects own their BPL servlets and
+service-specific handlers. They package their code with `shared.jar` and their
+webapp descriptors, leaving each WAR in `<subproject>/build/libs`. UI sources
+live under `mgmt/src/main/webapp/ui` and `retrieval/src/main/webapp/ui`.
+The management module's `ui/comm` directory supplies common assets to all four
+WARs. Installer assets are kept separately in `shared/src/main/dist`.
+Build a single WAR with, for example, `./gradlew :engine:war`.
+
+To customize a build, set `ARCHAPPL_SITEID` to a folder name in
+`sitespecific` (see `sitespecific/slacdev` for an example), or to a path
+to an external site directory.
 
 ## Running the appliance locally
 
@@ -75,11 +81,12 @@ gradle unitTests   # all unit tests, including slow (flaky are run separately)
 gradle flakyTests  # the flaky-tagged tests, which can fail on timing/machine specifics
 ```
 
-To run a single test, use the `--tests` argument (this also works with the
-other test tasks below):
+To run a single test, select its subproject and use `--tests` (this also
+works with the other test tasks below):
 
 ```bash
-gradle test --tests "org.epics.archiverappliance.TestName"
+./gradlew :shared:test --tests "org.epics.archiverappliance.TestName"
+./gradlew :mgmt:test --tests "org.epics.archiverappliance.mgmt.bpl.ChangeStoreTest"
 ```
 
 ### Integration tests

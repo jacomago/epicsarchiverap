@@ -21,7 +21,7 @@ deployment bundles. This is tested against CentOS; but should be easily
 extensible for other distributions.
 :::
 
-1. The `src/sitespecific` folder contains materials specific to your
+1. The `sitespecific` folder contains materials specific to your
    site. You can use the environment variable `ARCHAPPL_SITEID` to
    control which set of sitespecific files are included in the
    generated WARS.
@@ -33,7 +33,7 @@ extensible for other distributions.
    3. The quickstart package `archappl_vx.x.x.tar.gz` available in the
       Downloads is also built to the `tests` site.
    4. The files in the
-      `src/sitespecific/`_`YourSite`_`/classpathfiles` are added to
+      `sitespecific/`_`YourSite`_`/classpathfiles` are added to
       the `WEB-INF/classes` of the generated WAR files and should be
       accessible in the code using
       `servletContext.getResourceAsStream("/WEB-INF/classes/<<fileName>>")`
@@ -53,7 +53,7 @@ extensible for other distributions.
       other customizations of the archiver appliance.
 
    ```bash
-   $ ls -ltr src/sitespecific/
+   $ ls -ltr sitespecific/
    total 0
    drwxr-xr-x 3 mshankar cd 28 Jun 21 10:40 tests
    drwxr-xr-x 3 mshankar cd 45 Sep  9 16:03 slacdev
@@ -68,7 +68,7 @@ extensible for other distributions.
    builds, and [Apache Ant](http://ant.apache.org/) for site specific
    build steps. As part of the gradle build process, you have the
    opportunity to call an ant script that is as part of the
-   `src/sitespecific` folder. The `build.xml` in the `src/sitespecific`
+   `sitespecific` folder. The `build.xml` in the `sitespecific`
    is called (if it exists) after the compile and staging tasks and
    before the WAR is packed. This lets you replace default collateral
    (like images, phone numbers in messages etc) with your own

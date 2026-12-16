@@ -28,7 +28,7 @@ export ARCHAPPL_POLICIES=/nfs/epics/archiver/production_policies.py
 On the other hand, if you are using a site specific build, you can
 bundle your site-specific `policies.py` as part of the `mgmt WAR` during
 the site specific build. Just add your `policies.py` to the source code
-repository under `src/sitespecific/YOUR_SITE/classpathfiles` and build
+repository under `sitespecific/YOUR_SITE/classpathfiles` and build
 the war by setting the `ARCHAPPL_SITEID` during the build using
 something like `export ARCHAPPL_SITEID=YOUR_SITE`. In this case, you do
 not need to specify the `ARCHAPPL_POLICIES` environment variable.
