@@ -22,10 +22,8 @@ val mgmtUi = repoDir.dir("mgmt/src/main/webapp/ui")
 val retrievalUi = repoDir.dir("retrieval/src/main/webapp/ui")
 val libDir = repoDir.dir("lib")
 val apiDocsDir = repoDir.dir("docs/api")
-val archapplsite = providers.environmentVariable("ARCHAPPL_SITEID").orElse("tests").get()
-val siteDir = repoDir.dir("sitespecific/$archapplsite").asFile.let {
-	if (it.isDirectory) it else rootProject.file(archapplsite)
-}
+val archapplsite: String by rootProject.extra
+val siteDir: File by rootProject.extra
 val runTestsSequentially = providers.gradleProperty("ARCHAPPL_SEQUENTIAL_TESTS")
 	.map(String::toBoolean).getOrElse(false)
 

@@ -26,10 +26,11 @@ version = when {
 val warProjects = listOf("mgmt", "engine", "etl", "retrieval").map { project(":$it") }
 val shared = project(":shared")
 val sharedStage = shared.layout.buildDirectory.dir("stage")
-val archapplsite = providers.environmentVariable("ARCHAPPL_SITEID").orElse("tests").get()
-val siteDir = file("sitespecific/$archapplsite").let {
+// Use the same site for shared staging and WAR classpath overlays.
+val archapplsite by extra(providers.environmentVariable("ARCHAPPL_SITEID").orElse("tests").get())
+val siteDir by extra(file("sitespecific/$archapplsite").let {
 	if (it.isDirectory) it else file(archapplsite)
-}
+})
 
 allprojects {
 	repositories {
