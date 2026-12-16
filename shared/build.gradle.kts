@@ -415,7 +415,7 @@ tasks.named<ProcessResources>("processTestResources") {
 tasks.register<Test>("unitTests") {
 	group = "Test"
 	description = "Run all unit tests."
-	dependsOn(":mgmt:test")
+	dependsOn(":mgmt:test", ":etl:test")
 	useJUnitPlatform {
 		excludeTags("flaky", "integration", "localEpics", "docker")
 	}
@@ -502,7 +502,7 @@ tasks.register<Test>("automationTests") {
 	description = "Run all the tests in an automated environment"
 	forkEvery = 1
 	maxParallelForks = 1
-	dependsOn("integrationTestSetup", ":mgmt:test")
+	dependsOn("integrationTestSetup", ":mgmt:test", ":etl:test")
 	useJUnitPlatform {
 		// Run all tests except the Docker smoke test, which requires a Docker daemon.
 		excludeTags("docker")
