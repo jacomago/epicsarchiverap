@@ -42,7 +42,12 @@ RUN for app in mgmt etl engine retrieval; do \
     done && \
     mkdir lib && cp mgmt/WEB-INF/lib/*.jar lib/ && rm lib/shared.jar && \
     for app in mgmt etl engine retrieval; do \
-        find "$app/WEB-INF/lib" -maxdepth 1 -type f -name '*.jar' ! -name shared.jar -delete || exit 1; \
+        for dependency in "$app"/WEB-INF/lib/*.jar; do \
+            name=${dependency##*/}; \
+            [ "$name" != shared.jar ] || continue; \
+            cmp -s "$dependency" "lib/$name" || { echo "No identical Docker-shared JAR for $dependency" >&2; exit 1; }; \
+            rm "$dependency" || exit 1; \
+        done; \
     done
 
 FROM tomcat:11 AS tomcat-base
