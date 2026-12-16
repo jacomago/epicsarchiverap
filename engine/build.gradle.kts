@@ -2,6 +2,10 @@ plugins {
 	war
 }
 
+dependencies {
+	implementation(libs.jca)
+}
+
 val libDir = rootProject.layout.projectDirectory.dir("lib")
 
 tasks.war {

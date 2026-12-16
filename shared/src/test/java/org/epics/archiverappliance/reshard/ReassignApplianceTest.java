@@ -17,7 +17,6 @@ import org.epics.archiverappliance.config.ConfigService;
 import org.epics.archiverappliance.config.ConfigServiceForTests;
 import org.epics.archiverappliance.config.PVTypeInfo;
 import org.epics.archiverappliance.data.DBRTimeEvent;
-import org.epics.archiverappliance.mgmt.bpl.ReassignAppliance;
 import org.epics.archiverappliance.retrieval.client.RawDataRetrievalAsEventStream;
 import org.epics.archiverappliance.utils.ui.GetUrlContent;
 import org.epics.archiverappliance.utils.ui.JSONDecoder;
@@ -86,7 +85,7 @@ public class ReassignApplianceTest {
         System.getProperties().put("ARCHAPPL_LONG_TERM_FOLDER", folderLTS);
         FileUtils.deleteDirectory(new File(folderLTS));
         siocSetup.startSIOCWithDefaultDB();
-        System.getProperties().put(ReassignAppliance.class.getCanonicalName(), "true");
+        System.setProperty("org.epics.archiverappliance.mgmt.bpl.ReassignAppliance", "true");
         tomcatSetup.setUpClusterWithWebApps(this.getClass().getSimpleName(), 2);
     }
 
