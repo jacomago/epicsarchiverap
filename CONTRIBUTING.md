@@ -25,9 +25,9 @@ Use the Gradle wrapper to build the release archive in `build/distributions`:
 
 The `shared` subproject contains common Java (`shared/src/main/java`), resources,
 protobuf sources, and the shared test suite (`shared/src/test`). The `mgmt`,
-`engine`, `etl`, and `retrieval` subprojects package `shared.jar` with their
-webapp descriptors, leaving each WAR in `<subproject>/build/libs`. The `mgmt`
-subproject also owns the management BPL servlet and service-specific handlers. UI sources
+`engine`, `etl`, and `retrieval` subprojects own their BPL servlets and
+service-specific handlers. They package their code with `shared.jar` and their
+webapp descriptors, leaving each WAR in `<subproject>/build/libs`. UI sources
 live under `mgmt/src/main/webapp/ui` and `retrieval/src/main/webapp/ui`.
 The management module's `ui/comm` directory supplies common assets to all four
 WARs. Installer assets are kept separately in `shared/src/main/dist`.
