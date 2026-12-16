@@ -35,13 +35,20 @@ COPY --from=build /src/build/libs/etl.war /wars/etl/
 COPY --from=build /src/build/libs/engine.war /wars/engine/
 COPY --from=build /src/build/libs/retrieval.war /wars/retrieval/
 
-RUN cd mgmt && jar -xvf mgmt.war && rm mgmt.war
-
-RUN cp -r mgmt/WEB-INF/lib lib && rm -rf mgmt/WEB-INF/lib
-
-RUN cd etl && jar -xvf etl.war && rm etl.war && rm -rf WEB-INF/lib/*
-RUN cd engine && jar -xvf engine.war && rm engine.war && rm -rf WEB-INF/lib/*
-RUN cd retrieval && jar -xvf retrieval.war && rm retrieval.war && rm -rf WEB-INF/lib/*
+# Keep the application's classes isolated in each webapp, just as when they
+# lived in WEB-INF/classes. Deduplicate only the third-party JARs.
+RUN for app in mgmt etl engine retrieval; do \
+        (cd "$app" && jar -xf "$app.war" && rm "$app.war" && test -f WEB-INF/lib/shared.jar) || exit 1; \
+    done && \
+    mkdir lib && cp mgmt/WEB-INF/lib/*.jar lib/ && rm lib/shared.jar && \
+    for app in mgmt etl engine retrieval; do \
+        for dependency in "$app"/WEB-INF/lib/*.jar; do \
+            name=${dependency##*/}; \
+            [ "$name" != shared.jar ] || continue; \
+            cmp -s "$dependency" "lib/$name" || { echo "No identical Docker-shared JAR for $dependency" >&2; exit 1; }; \
+            rm "$dependency" || exit 1; \
+        done; \
+    done
 
 FROM tomcat:11 AS tomcat-base
 

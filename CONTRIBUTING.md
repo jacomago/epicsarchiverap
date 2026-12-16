@@ -17,19 +17,21 @@ page for more detail on what is needed to build and test.
 
 ## Building
 
-We use [Gradle](http://gradle.org/) for building. The default target builds
-the install package and the various wars and places them into the
-`build/distributions` folder:
+Use the Gradle wrapper to build the release archive in `build/distributions`:
 
 ```bash
-gradle
+./gradlew
 ```
 
-You don't need to install Gradle — use the wrapper `./gradlew` instead. The
-build can then be found in `build/distributions`, or the war files in
-`build/libs`. To build a site-specific customised version, set the environment
-variable `ARCHAPPL_SITEID` to a folder name in `src/sitespecific` (there is an
-example custom build in `src/sitespecific/slacdev`).
+The `shared` subproject contains application Java (`shared/src/main/java`),
+resources and protobuf sources, and all tests (`shared/src/test`). The root
+build packages the four WARs in `build/libs`. Their descriptors, UI, and
+installer assets live in `shared/src/main/dist`. Build a single WAR with,
+for example, `./gradlew engineWar`.
+
+To customize a build, set `ARCHAPPL_SITEID` to a folder name in
+`src/sitespecific` (see `src/sitespecific/slacdev` for an example), or to a path
+to an external site directory.
 
 ## Running the appliance locally
 
