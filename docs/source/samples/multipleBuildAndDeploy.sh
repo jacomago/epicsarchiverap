@@ -56,7 +56,7 @@ then
 fi
 
 # Pick up the appliances.xml from the PROJECT_DIR and ARCHAPPL_SITEID
-export ARCHAPPL_APPLIANCES=${PROJECT_DIR}/src/sitespecific/${ARCHAPPL_SITEID}/classpathfiles/appliances.xml
+export ARCHAPPL_APPLIANCES=${PROJECT_DIR}/sitespecific/${ARCHAPPL_SITEID}/classpathfiles/appliances.xml
 
 if [[ ! -f ${ARCHAPPL_APPLIANCES} ]]
 then

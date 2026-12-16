@@ -134,13 +134,13 @@ public class TomcatSetup implements AutoCloseable {
                 "dest_appliance",
                 ConfigServiceForTests.RETRIEVAL_TEST_PORT,
                 BASE_STARTUP_PORT,
-                Path.of("src/sitespecific/tests/classpathfiles/failover_dest.xml"));
+                Path.of("sitespecific/tests/classpathfiles/failover_dest.xml"));
         logger.info("Starting up other appliance");
         start(
                 "other_appliance",
                 ConfigServiceForTests.RETRIEVAL_TEST_PORT + 4,
                 BASE_STARTUP_PORT + 4,
-                Path.of("src/sitespecific/tests/classpathfiles/failover_other.xml"));
+                Path.of("sitespecific/tests/classpathfiles/failover_other.xml"));
     }
 
     /** Stop a single appliance by name, leaving the others running. */

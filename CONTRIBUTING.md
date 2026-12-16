@@ -34,7 +34,7 @@ WARs. Installer assets are kept separately in `shared/src/main/dist`.
 Build a single WAR with, for example, `./gradlew :engine:war`.
 
 To customize a build, set `ARCHAPPL_SITEID` to a folder name in
-`src/sitespecific` (see `src/sitespecific/slacdev` for an example), or to a path
+`sitespecific` (see `sitespecific/slacdev` for an example), or to a path
 to an external site directory.
 
 ## Running the appliance locally

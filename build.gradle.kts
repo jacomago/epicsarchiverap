@@ -27,7 +27,7 @@ val warProjects = listOf("mgmt", "engine", "etl", "retrieval").map { project(":$
 val shared = project(":shared")
 val sharedStage = shared.layout.buildDirectory.dir("stage")
 val archapplsite = providers.environmentVariable("ARCHAPPL_SITEID").orElse("tests").get()
-val siteDir = file("src/sitespecific/$archapplsite").let {
+val siteDir = file("sitespecific/$archapplsite").let {
 	if (it.isDirectory) it else file(archapplsite)
 }
 

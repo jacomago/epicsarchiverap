@@ -23,7 +23,7 @@ val retrievalUi = repoDir.dir("retrieval/src/main/webapp/ui")
 val libDir = repoDir.dir("lib")
 val apiDocsDir = repoDir.dir("docs/api")
 val archapplsite = providers.environmentVariable("ARCHAPPL_SITEID").orElse("tests").get()
-val siteDir = repoDir.dir("src/sitespecific/$archapplsite").asFile.let {
+val siteDir = repoDir.dir("sitespecific/$archapplsite").asFile.let {
 	if (it.isDirectory) it else rootProject.file(archapplsite)
 }
 val runTestsSequentially = providers.gradleProperty("ARCHAPPL_SEQUENTIAL_TESTS")
@@ -409,7 +409,7 @@ tasks.withType<Test>().configureEach {
 }
 
 tasks.named<ProcessResources>("processTestResources") {
-	from(repoDir.dir("src/sitespecific/tests/classpathfiles"))
+	from(repoDir.dir("sitespecific/tests/classpathfiles"))
 }
 
 tasks.register<Test>("unitTests") {
