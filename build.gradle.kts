@@ -50,6 +50,11 @@ configure(warProjects) {
 		dependencies.add("implementation", libs.json.simple)
 		dependencies.add("compileOnly", libs.tomcat.servlet.api)
 		tasks.named<Test>("test") { useJUnitPlatform() }
+		// The aggregate Javadoc handles the custom BPL tags for every WAR.
+		tasks.named<Javadoc>("javadoc") {
+			dependsOn(":javadoc")
+			enabled = false
+		}
 		val app = project.name
 		val uiIsSiteStaged = app == "mgmt" || app == "retrieval"
 		val stagedWebapp = layout.buildDirectory.dir("webapp")
@@ -193,7 +198,7 @@ configure<SpotlessExtension> {
 			"docs/source/**/*.html",
 			"docs/source/**/*.css",
 			"docs/source/**/*.md",
-			"docs/**/docs.js",
+			"docs/source/**/docs.js",
 			"shared/src/main/**/*.html",
 			"shared/src/main/**/*.js",
 			"shared/src/main/**/*.css",
